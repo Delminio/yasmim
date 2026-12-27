@@ -1851,22 +1851,35 @@
         { kind: "in", text: "mo virou puque" },
         { kind: "out", text: "do nas costas" }
       ],
-      heartMoments: Array.from({ length: 27 }, (_, i) => {
-        const id = i + 1;
-        const pad = String(id).padStart(2, "0");
-        return {
-          id,
-          photo: createMomentArtDataUrl(id),
-          fallbackPath: `fotos/${id}.jpeg`,
-          music: `musica/${id}.mp3`,
-          date: `Momento ${pad}`,
-          title: id === 27 ? "Feliz 23 anos, Yasmim" : `Memória ${pad}`,
-          caption: id === 27
-            ? "O fechamento do nosso coração e o início de mais um ano inteiro ao seu lado."
-            : "Um pedaço da nossa história que eu guardo com todo carinho.",
-          trackName: `Faixa ${pad}`
-        };
-      })
+      heartMoments: [
+        { id: 1, photo: "fotos/1.jpeg", music: "musica/1.mp3", date: "Quando me apaixonei por você", title: "Memória 01", caption: "Você apareceu como um acaso e virou a parte mais bonita da minha vida.", trackName: "Beautiful Stranger — Laufey" },
+        { id: 2, photo: "fotos/2.jpeg", music: "musica/2.mp3", date: "Quando me apaixonei por você", title: "Memória 02", caption: "Desde o começo, eu já sabia que o meu coração tinha encontrado casa.", trackName: "From The Start — Laufey" },
+        { id: 3, photo: "fotos/3.jpeg", music: "musica/3.mp3", date: "Quando me apaixonei por você", title: "Memória 03", caption: "Nunca imaginei que amar alguém pudesse ser tão leve e tão certo.", trackName: "Valentine — Laufey" },
+        { id: 4, photo: "fotos/4.jpeg", music: "musica/4.mp3", date: "Quando me apaixonei por você", title: "Memória 04", caption: "Até nos pequenos detalhes, você sempre teve o poder de prender a minha atenção.", trackName: "Earrings — Malcolm Todd" },
+        { id: 5, photo: "fotos/5.jpeg", music: "musica/5.mp3", date: "Quando me apaixonei por você", title: "Memória 05", caption: "Foi só olhar para o seu rosto para o resto do mundo perder a graça.", trackName: "I Saw Your Face — Malcolm Todd" },
+        { id: 6, photo: "fotos/6.jpeg", music: "musica/6.mp3", date: "Quando me apaixonei por você", title: "Memória 06", caption: "Entre tantos caminhos, eu sou grato por ter me perdido justo no seu sorriso.", trackName: "Sweet Marie — The Walters" },
+        { id: 7, photo: "fotos/7.jpeg", music: "musica/7.mp3", date: "Você se tornou o meu lugar", title: "Memória 07", caption: "A gente não precisa de muito para transformar um dia comum em memória.", trackName: "Fancy Shoes — The Walters" },
+        { id: 8, photo: "fotos/8.jpeg", music: "musica/8.mp3", date: "Você se tornou o meu lugar", title: "Memória 08", caption: "Com você, até o silêncio tem paz.", trackName: "By The Water — The Walters" },
+        { id: 9, photo: "fotos/9.jpeg", music: "musica/9.mp3", date: "Você se tornou o meu lugar", title: "Memória 09", caption: "Dividir a rotina, a casa e a vida com você é o meu lugar favorito.", trackName: "Roommates — Malcolm Todd" },
+        { id: 10, photo: "fotos/10.jpeg", music: "musica/10.mp3", date: "Você se tornou o meu lugar", title: "Memória 10", caption: "No meio de tanta correria, você sempre foi o meu refúgio.", trackName: "4Me 4Me — Malcolm Todd" },
+        { id: 11, photo: "fotos/11.jpeg", music: "musica/11.mp3", date: "Você se tornou o meu lugar", title: "Memória 11", caption: "Você é a minha música favorita repetida todos os dias.", trackName: "Lovers Rock — TV Girl" },
+        { id: 12, photo: "fotos/12.jpeg", music: "musica/12.mp3", date: "Você se tornou o meu lugar", title: "Memória 12", caption: "E mesmo depois de tanto tempo, você ainda me encanta do mesmo jeito.", trackName: "Bewitched — Laufey" },
+        { id: 13, photo: "fotos/13.jpeg", music: "musica/13.mp3", date: "Você se tornou o meu lugar", title: "Memória 13", caption: "Você e eu: simples, verdadeiro e forte o suficiente para durar.", trackName: "You and I — Scorpions" },
+        { id: 14, photo: "fotos/14.jpeg", music: "musica/14.mp3", date: "O amor real", title: "Memória 14", caption: "Amar você é sentir tudo de verdade — até quando o mundo aperta.", trackName: "Chest Pain (I Love) — Malcolm Todd" },
+        { id: 15, photo: "fotos/15.jpeg", music: "musica/15.mp3", date: "O amor real", title: "Memória 15", caption: "Obrigado por ficar mesmo nos dias em que tudo parecia frágil.", trackName: "Fragile — Laufey" },
+        { id: 16, photo: "fotos/16.jpeg", music: "musica/16.mp3", date: "O amor real", title: "Memória 16", caption: "Mesmo nas noites difíceis, segurar a sua mão faz tudo fazer sentido.", trackName: "Better in the Dark — TV Girl" },
+        { id: 17, photo: "fotos/17.jpeg", music: "musica/17.mp3", date: "O amor real", title: "Memória 17", caption: "Eu te amo mais do que eu sempre soube colocar em palavras.", trackName: "I Love You So — The Walters" },
+        { id: 18, photo: "fotos/18.jpeg", music: "musica/18.mp3", date: "O amor real", title: "Memória 18", caption: "Onde quer que a vida leve a gente, eu continuo escolhendo você.", trackName: "Always Somewhere — Scorpions" },
+        { id: 19, photo: "fotos/19.jpeg", music: "musica/19.mp3", date: "O amor real", title: "Memória 19", caption: "Depois de tudo o que vivemos, eu ainda te amo com a mesma certeza.", trackName: "Still Loving You — Scorpions" },
+        { id: 20, photo: "fotos/20.jpeg", music: "musica/20.mp3", date: "O amor real", title: "Memória 20", caption: "Você ilumina até os dias mais cansados da nossa história.", trackName: "Lady Starlight — Scorpions" },
+        { id: 21, photo: "fotos/21.jpeg", music: "musica/21.mp3", date: "A nossa família", title: "Memória 21", caption: "Foi no seu abraço que eu descobri o que é construir um lar.", trackName: "Love to Keep Me Warm — Laufey" },
+        { id: 22, photo: "fotos/22.jpeg", music: "musica/22.mp3", date: "A nossa família", title: "Memória 22", caption: "A nossa história nunca precisou ser de cinema para ser inesquecível.", trackName: "Like the Movies — Laufey" },
+        { id: 23, photo: "fotos/23.jpeg", music: "musica/23.mp3", date: "A nossa família", title: "Memória 23", caption: "Quando você entrou na minha vida, tudo ganhou um novo propósito.", trackName: "When You Came Into My Life — Scorpions" },
+        { id: 24, photo: "fotos/24.jpeg", music: "musica/24.mp3", date: "A nossa família", title: "Memória 24", caption: "Respirar fundo e lembrar do que construímos sempre me traz calma.", trackName: "Breathe — Malcolm Todd" },
+        { id: 25, photo: "fotos/25.jpeg", music: "musica/25.mp3", date: "A nossa família", title: "Memória 25", caption: "As fases passam, o tempo corre, mas o nosso amor continua inteiro.", trackName: "Summer's Over — TV Girl" },
+        { id: 26, photo: "fotos/26.jpeg", music: "musica/26.mp3", date: "Você, hoje e sempre", title: "Memória 26", caption: "Se hoje eu acredito no amor de verdade, é porque eu vi você ser a nossa família.", trackName: "Believe in Love — Scorpions" },
+        { id: 27, photo: "fotos/27.jpeg", music: "musica/27.mp3", date: "Você, hoje e sempre", title: "Feliz 23 anos, Yasmim", caption: "Se um dia eu puder amar alguém do jeito que eu aprendi a amar você e a Amelie, já valeu a pena viver.", trackName: "Love Like You — Steven Universe" }
+      ]
     };
 
     // =========================================================================
