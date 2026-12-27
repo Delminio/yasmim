@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Yasmim — 23 Anos</title>
+
+  <!-- Tipografia editorial: Cormorant Garamond, Inter e JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DIREÇÃO DE ARTE & TOKENS
+       Estética editorial cinematográfica • Fundo obsidiana fosco
+       ========================================================================= */
+    :root {
+      --bg: #0d0d0f;
+      --surface: #141417;
+      --surface-elevated: #1a1a1f;
+      --border: rgba(242, 237, 228, 0.09);
+      --border-strong: rgba(242, 237, 228, 0.2);
+      --text: #f2ede4;
+      --text-muted: #9b958b;
+      --text-dim: #6e6961;
+      --wine: #8a2436;
+      --wine-soft: rgba(138, 36, 54, 0.22);
+      --amber: #c59b5f;
+      --amber-soft: rgba(197, 155, 95, 0.14);
+
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-weight: 300;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.locked {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* Textura sutil de film grain em SVG inline (opacity 0.03) */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Barra fina de progresso de scroll no topo */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--wine), var(--amber));
+      z-index: 150;
+      transition: width 0.08s linear;
+    }
+
+    /* Canvas discreto para pétalas e celebração final */
+    #petals-canvas,
+    #celebration-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #petals-canvas { z-index: 1; }
+    #celebration-canvas { z-index: 160; }
+
+    /* =========================================================================
+       PLAYER MINIMALISTA FIXO (CANTO SUPERIOR DIREITO)
+       ========================================================================= */
+    .audio-bar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 120;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(20, 20, 23, 0.86);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out), border-color 0.25s ease;
+    }
+
+    .audio-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .audio-bar:hover {
+      border-color: var(--border-strong);
+    }
+
+    .audio-track-name {
+      max-width: 190px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .audio-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 10px;
+      flex-shrink: 0;
+    }
+
+    .audio-eq span {
+      width: 1.5px;
+      height: 3px;
+      background: var(--amber);
+      transition: height 0.2s ease;
+    }
+
+    .audio-bar.playing .audio-eq span:nth-child(1) { animation: eq 0.85s infinite ease-in-out; }
+    .audio-bar.playing .audio-eq span:nth-child(2) { animation: eq 0.65s infinite ease-in-out 0.15s; }
+    .audio-bar.playing .audio-eq span:nth-child(3) { animation: eq 0.78s infinite ease-in-out 0.3s; }
+
+    @keyframes eq {
+      0%, 100% { height: 2px; }
+      50% { height: 10px; }
+    }
+
+    .audio-toggle-label {
+      color: var(--text-muted);
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    @media (max-width: 480px) {
+      .audio-bar {
+        top: 12px;
+        right: 12px;
+        padding: 7px 11px;
+        gap: 8px;
+      }
+      .audio-track-name {
+        max-width: 125px;
+      }
+    }
+
+    /* =========================================================================
+       1. ABERTURA — ENVELOPE EDITORIAL "Y & F"
+       ========================================================================= */
+    .envelope-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg);
+      transition: opacity 0.9s var(--ease-out), visibility 0.9s ease;
+    }
+
+    .envelope-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 36px;
+    }
+
+    .envelope {
+      position: relative;
+      width: min(88vw, 360px);
+      height: min(56vw, 232px);
+      cursor: pointer;
+      perspective: 1200px;
+      outline: none;
+    }
+
+    .envelope-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #141417;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      box-shadow: 0 32px 70px rgba(0, 0, 0, 0.72);
+    }
+
+    .envelope-card {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: 8%;
+      height: 82%;
+      background: #ece6dc;
+      color: #141417;
+      border: 1px solid rgba(20, 20, 23, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      z-index: 2;
+      transition: transform 0.85s var(--ease-out) 0.25s;
+    }
+
+    .envelope-card strong {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: 1.4rem;
+      letter-spacing: 0.02em;
+      color: #141417;
+    }
+
+    .envelope-card span {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #6b645a;
+      margin-top: 6px;
+    }
+
+    .envelope-folds {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-folds::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #18181c 0%, #121215 100%);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+    }
+
+    .envelope-folds::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.015);
+      clip-path: polygon(0 0, 50% 50%, 0 100%);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: #1b1b20;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top: 1px solid var(--border-strong);
+      transform-origin: top center;
+      transition: transform 0.75s var(--ease-out);
+      z-index: 4;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #9f2d41 0%, #6e1a28 70%, #4d111b 100%);
+      border: 1px solid rgba(197, 155, 95, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      z-index: 5;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .envelope.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.84);
+    }
+
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope.open .envelope-card {
+      transform: translateY(-48%);
+    }
+
+    .envelope-cta {
+      margin-top: 34px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amber);
+      transition: opacity 0.3s ease;
+    }
+
+    .envelope:hover + .envelope-cta {
+      opacity: 0.75;
+    }
+
+    /* =========================================================================
+       LAYOUT EDITORIAL GERAL
+       ========================================================================= */
+    main {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+    }
+
+    .section {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 108px 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-narrow {
+      max-width: 720px;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 14px;
+    }
+
+    .title-editorial {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.15rem, 6vw, 3.6rem);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .title-editorial em {
+      font-style: italic;
+      color: #e6dfd3;
+    }
+
+    .lead {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.15rem, 3vw, 1.38rem);
+      color: var(--text-muted);
+      max-width: 520px;
+      margin: 14px auto 0;
+      line-height: 1.5;
+    }
+
+    .btn-editorial {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 26px;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .btn-editorial:hover {
+      background: rgba(242, 237, 228, 0.06);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .btn-editorial:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: var(--text);
+    }
+
+    .btn-primary:hover {
+      background: #9f2d41;
+      border-color: #9f2d41;
+      color: var(--text);
+    }
+
+    /* Reveal discreto ao scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================================
+       2. CAPA — "FELIZ 23 ANOS, YASMIM"
+       ========================================================================= */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 110px 24px 72px;
+      border-top: none;
+    }
+
+    .hero-date {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      color: var(--amber);
+      margin-bottom: 28px;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(3rem, 11vw, 5.8rem);
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      display: block;
+      color: #e2d9cb;
+    }
+
+    .hero-sub {
+      font-family: var(--font-sans);
+      font-size: 0.96rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      max-width: 460px;
+      margin-bottom: 52px;
+    }
+
+    .hero-rule {
+      width: 1px;
+      height: 54px;
+      background: linear-gradient(180deg, var(--wine), transparent);
+      margin-bottom: 14px;
+    }
+
+    .hero-scroll {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.25s ease;
+    }
+
+    .hero-scroll:hover {
+      color: var(--text);
+    }
+
+    /* =========================================================================
+       3. BOLO INTERATIVO MINIMALISTA (23 VELAS)
+       ========================================================================= */
+    .cake-wrap {
+      text-align: center;
+    }
+
+    .cake-frame {
+      max-width: 420px;
+      margin: 0 auto 32px;
+      padding: 44px 20px 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .candles-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 7px 6px;
+      max-width: 280px;
+      margin: 0 auto -2px;
+      position: relative;
+      z-index: 3;
+      touch-action: none;
+    }
+
+    .candle {
+      position: relative;
+      width: 6px;
+      height: 28px;
+      background: #dfd8cc;
+      cursor: pointer;
+    }
+
+    .candle:nth-child(3n) {
+      height: 35px;
+      background: #c59b5f;
+    }
+
+    .candle:nth-child(4n) {
+      height: 24px;
+      background: #8a2436;
+    }
+
+    .flame {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      width: 6px;
+      height: 11px;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at 50% 75%, #fff7d6 0%, #c59b5f 58%, #8a2436 100%);
+      border-radius: 50% 50% 42% 42%;
+      transform-origin: bottom center;
+      animation: flicker 0.24s infinite alternate ease-in-out;
+    }
+
+    .candle.out .flame {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.2);
+      animation: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .candle.out::after {
+      content: "";
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      width: 1px;
+      height: 14px;
+      background: rgba(242, 237, 228, 0.35);
+      transform: translateX(-50%);
+      animation: smokeLine 0.9s ease-out forwards;
+    }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+      100% { transform: translateX(-50%) scale(1.06, 0.92) rotate(2deg); }
+    }
+
+    @keyframes smokeLine {
+      0% { opacity: 0.7; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -18px); }
+    }
+
+    .cake-svg {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+
+    .cake-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .wish-result {
+      margin-top: 24px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.45rem;
+      color: var(--amber);
+      min-height: 36px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .wish-result.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================================
+       4. CONTADORES AO VIVO (PAINEL EDITORIAL)
+       ========================================================================= */
+    .counters-panel {
+      display: grid;
+      grid-template-columns: 1fr;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (min-width: 760px) {
+      .counters-panel {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .counter-block {
+      padding: 32px 24px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .counter-block:last-child {
+      border-bottom: none;
+    }
+
+    @media (min-width: 760px) {
+      .counter-block {
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+      }
+      .counter-block:last-child {
+        border-right: none;
+      }
+    }
+
+    .counter-title {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .counter-origin {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 24px;
+      display: block;
+    }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .counter-cell strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--amber);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .counter-cell span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* =========================================================================
+       5. LINHA DO TEMPO COM FIO VERMELHO
+       ========================================================================= */
+    .timeline {
+      position: relative;
+      padding-left: 28px;
+    }
+
+    .timeline-track,
+    .timeline-fill {
+      position: absolute;
+      left: 6px;
+      top: 0;
+      width: 1.5px;
+    }
+
+    .timeline-track {
+      height: 100%;
+      background: rgba(138, 36, 54, 0.25);
+    }
+
+    .timeline-fill {
+      height: 0%;
+      background: var(--wine);
+      transition: height 0.12s linear;
+    }
+
+    .tl-item {
+      position: relative;
+      margin-bottom: 48px;
+    }
+
+    .tl-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .tl-dot {
+      position: absolute;
+      left: -25px;
+      top: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1.5px solid var(--wine);
+    }
+
+    .tl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 26px 24px;
+    }
+
+    .tl-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 10px;
+    }
+
+    .tl-meta .tl-date {
+      color: var(--text-dim);
+    }
+
+    .tl-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .tl-card p {
+      font-size: 0.96rem;
+      color: #d6d0c6;
+      line-height: 1.72;
+    }
+
+    @media (min-width: 800px) {
+      .timeline {
+        padding-left: 0;
+      }
+      .timeline-track,
+      .timeline-fill {
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .tl-item {
+        width: 50%;
+        padding-right: 40px;
+      }
+      .tl-item:nth-child(even) {
+        margin-left: 50%;
+        padding-right: 0;
+        padding-left: 40px;
+      }
+      .tl-dot {
+        left: auto;
+        right: -4px;
+      }
+      .tl-item:nth-child(even) .tl-dot {
+        left: -4px;
+        right: auto;
+      }
+    }
+
+    /* Dois trechos complementares: O que admiro / Minha conquista */
+    .duet-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+      margin-top: 64px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (min-width: 680px) {
+      .duet-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .duet-cell {
+      padding: 32px 26px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .duet-cell:last-child {
+      border-bottom: none;
+    }
+
+    @media (min-width: 680px) {
+      .duet-cell {
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+      }
+      .duet-cell:last-child {
+        border-right: none;
+      }
+    }
+
+    .duet-cell h4 {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 14px;
+    }
+
+    .duet-cell p {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.32rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    /* =========================================================================
+       CARTA FINAL DO FIO VERMELHO — "DE TODAS AS VIDAS, EU ESCOLHERIA A NOSSA"
+       ========================================================================= */
+    .story-letter {
+      margin-top: 64px;
+      padding: 48px 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--wine);
+    }
+
+    @media (min-width: 680px) {
+      .story-letter {
+        padding: 58px 48px;
+      }
+    }
+
+    .story-letter-header {
+      text-align: center;
+      margin-bottom: 36px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .story-letter-header h3 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(1.9rem, 4.8vw, 2.7rem);
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .story-letter-body {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .story-letter-body p {
+      font-family: var(--font-serif);
+      font-size: clamp(1.12rem, 2.5vw, 1.24rem);
+      line-height: 1.75;
+      color: #d6d0c6;
+      margin-bottom: 18px;
+    }
+
+    .story-letter-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .story-letter-body p.letter-emphasis {
+      font-style: italic;
+      color: var(--amber);
+      font-size: clamp(1.2rem, 2.7vw, 1.35rem);
+    }
+
+    .story-letter-body p.letter-close {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-style: italic;
+      color: var(--text);
+      text-align: center;
+    }
+
+    /* =========================================================================
+       6. HOMENAGEM À MÃE — PÁGINA DE LIVRO
+       ========================================================================= */
+    .book-page {
+      max-width: 680px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .book-quote-mark {
+      font-family: var(--font-serif);
+      font-size: 4rem;
+      line-height: 0.6;
+      color: var(--wine);
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .book-quote {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.75rem, 5vw, 2.75rem);
+      line-height: 1.32;
+      color: var(--text);
+      margin-bottom: 28px;
+    }
+
+    .book-caption {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       9. ÁREA SECRETA: "SÓ A GENTE ENTENDE"
+       ========================================================================= */
+    .private-card {
+      max-width: 580px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 36px 26px;
+      text-align: center;
+    }
+
+    .private-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--wine);
+      border: 1px solid var(--wine-soft);
+      background: rgba(138, 36, 54, 0.08);
+      padding: 5px 12px;
+      margin-bottom: 20px;
+    }
+
+    .private-chat {
+      display: none;
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .private-chat.open {
+      display: block;
+      animation: fadeSlide 0.5s var(--ease-out);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chat-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 18px;
+    }
+
+    .chat-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 110px;
+      margin-bottom: 24px;
+    }
+
+    .chat-stage-note {
+      align-self: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      margin: 6px 0;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 11px 15px;
+      font-size: 0.94rem;
+      line-height: 1.45;
+      border: 1px solid var(--border);
+      animation: fadeSlide 0.3s var(--ease-out);
+    }
+
+    .msg.in {
+      align-self: flex-start;
+      background: #1b1b20;
+      color: var(--text);
+    }
+
+    .msg.out {
+      align-self: flex-end;
+      background: rgba(138, 36, 54, 0.24);
+      border-color: rgba(138, 36, 54, 0.45);
+      color: var(--text);
+    }
+
+    .chat-actions {
+      text-align: center;
+    }
+
+    /* =========================================================================
+       14. GRAND FINALE — CORAÇÃO COM 27 FOTOS
+       Grade exata: 2-2 top, 7, 7, 5, 3, 1 = 27
+       ========================================================================= */
+    .heart-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      max-width: 460px;
+      margin: 0 auto 56px;
+    }
+
+    @media (min-width: 600px) {
+      .heart-grid {
+        gap: 7px;
+      }
+    }
+
+    .heart-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s var(--ease-out), border-color 0.25s ease;
+    }
+
+    .heart-tile.empty {
+      background: transparent;
+      border: none;
+      pointer-events: none;
+    }
+
+    .heart-tile:hover:not(.empty) {
+      transform: scale(1.06);
+      border-color: var(--amber);
+      z-index: 4;
+    }
+
+    .heart-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.03) saturate(0.92);
+      transition: filter 0.3s ease;
+    }
+
+    .heart-tile:hover img {
+      filter: contrast(1.05) saturate(1.06);
+    }
+
+    .heart-fallback {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .finale-proposal {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .finale-question {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2rem, 6vw, 3.1rem);
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 32px;
+    }
+
+    .finale-question em {
+      font-style: italic;
+      color: var(--amber);
+    }
+
+    .finale-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .finale-response {
+      display: none;
+      margin-top: 40px;
+      padding: 36px 26px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-top: 2px solid var(--wine);
+    }
+
+    .finale-response.show {
+      display: block;
+      animation: fadeSlide 0.6s var(--ease-out);
+    }
+
+    .finale-response h3 {
+      font-family: var(--font-serif);
+      font-size: 1.9rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .finale-response p {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.28rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 36px 24px 56px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    /* =========================================================================
+       LIGHTBOX EDITORIAL DOS 27 MOMENTOS
+       ========================================================================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 170;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(8, 8, 10, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .lightbox-panel {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      max-height: 92svh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 22px;
+      transform: translateY(14px);
+      transition: transform 0.35s var(--ease-out);
+    }
+
+    .lightbox.open .lightbox-panel {
+      transform: translateY(0);
+    }
+
+    .lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    .lightbox-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s ease;
+    }
+
+    .lightbox-close:hover {
+      border-color: var(--amber);
+    }
+
+    .lightbox-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0d0d0f;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .lightbox-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lightbox-media-fallback {
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted);
+    }
+
+    .lightbox-media-fallback strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+
+    .lightbox-media-fallback span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+    }
+
+    .lightbox-date {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .lightbox-title {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .lightbox-caption {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .mini-player {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #101013;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .mini-player-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mini-player-meta small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 2px;
+    }
+
+    .mini-player-meta span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-player-btn {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .mini-player-btn:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .lightbox-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .lightbox-nav button {
+      padding: 11px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .lightbox-nav button:hover {
+      border-color: var(--amber);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body class="locked">
+
+  <!-- Textura sutil de film grain e barra fina de progresso -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scroll-progress"></div>
+
+  <!-- Canvas discretos -->
+  <canvas id="petals-canvas" aria-hidden="true"></canvas>
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- Player minimalista fixo no canto superior direito -->
+  <button class="audio-bar" id="audio-bar" aria-label="Tocar ou pausar áudio">
+    <span class="audio-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="audio-track-name" id="audio-track-name">Scorpions • Always Somewhere</span>
+    <span class="audio-toggle-label" id="audio-toggle-label">Pausar</span>
+  </button>
+
+  <!-- =========================================================================
+       1. ENVELOPE EDITORIAL "Y & F"
+       ========================================================================= -->
+  <div class="envelope-screen" id="envelope-screen">
+    <p class="envelope-kicker">27.12.2026 &mdash; Um filme para Yasmim</p>
+
+    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Abrir envelope de aniversário">
+      <div class="envelope-shell">
+        <div class="envelope-card">
+          <strong>Feliz 23 anos</strong>
+          <span>De Fhellype</span>
+        </div>
+        <div class="envelope-folds"></div>
+        <div class="envelope-flap"></div>
+        <div class="wax-seal">Y &amp; F</div>
+      </div>
+    </div>
+
+    <p class="envelope-cta">Toque no selo para abrir</p>
+  </div>
+
+  <main>
+    <!-- =======================================================================
+         2. CAPA — "FELIZ 23 ANOS, YASMIM"
+         ======================================================================= -->
+    <section class="hero" id="capa">
+      <span class="hero-date">27.12.2026</span>
+      <h1>Feliz 23 anos, <em>Yasmim</em></h1>
+      <p class="hero-sub">Para a minha noiva, mãe da Amelie e fã de Scorpions.</p>
+      <div class="hero-rule" aria-hidden="true"></div>
+      <a href="#bolo" class="hero-scroll">Rolar o filme</a>
+    </section>
+
+    <!-- =======================================================================
+         3. BOLO INTERATIVO (23 VELAS)
+         ======================================================================= -->
+    <section class="section section-narrow reveal" id="bolo">
+      <header class="section-header">
+        <span class="kicker">Capítulo I</span>
+        <h2 class="title-editorial">Faça um <em>pedido</em></h2>
+        <p class="lead">Toque ou deslize sobre as 23 velas para apagar cada chama.</p>
+      </header>
+
+      <div class="cake-wrap">
+        <div class="cake-frame">
+          <div class="candles-row" id="candles-row" aria-label="23 velas acesas"></div>
+
+          <!-- Desenho geométrico minimalista do bolo em SVG -->
+          <svg class="cake-svg" viewBox="0 0 300 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="46" y="4" width="208" height="44" fill="#1b1b20" stroke="rgba(242,237,228,0.22)" stroke-width="1"/>
+            <line x1="46" y1="16" x2="254" y2="16" stroke="#c59b5f" stroke-opacity="0.55" stroke-width="1"/>
+            <rect x="24" y="48" width="252" height="58" fill="#16161a" stroke="rgba(242,237,228,0.22)" stroke-width="1"/>
+            <line x1="24" y1="62" x2="276" y2="62" stroke="#8a2436" stroke-opacity="0.7" stroke-width="1"/>
+            <line x1="8" y1="112" x2="292" y2="112" stroke="rgba(242,237,228,0.38)" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <p class="cake-status" id="cake-status">23 / 23 velas acesas</p>
+        <button class="btn-editorial" id="blow-all-btn">Apagar todas as velas</button>
+        <p class="wish-result" id="wish-result">Pedido registrado.</p>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         4. CONTADORES AO VIVO
+         ======================================================================= -->
+    <section class="section reveal" id="tempo">
+      <header class="section-header">
+        <span class="kicker">Capítulo II</span>
+        <h2 class="title-editorial">O tempo ao <em>seu lado</em></h2>
+        <p class="lead">Marcadores vivos da história que estamos construindo.</p>
+      </header>
+
+      <div class="counters-panel" id="counters-panel"></div>
+    </section>
+
+    <!-- =======================================================================
+         5. LINHA DO TEMPO COM FIO VERMELHO
+         ======================================================================= -->
+    <section class="section" id="historia">
+      <header class="section-header reveal">
+        <span class="kicker">Capítulo III</span>
+        <h2 class="title-editorial">O fio <em>vermelho</em></h2>
+        <p class="lead">Do primeiro match até o nascimento da nossa filha.</p>
+      </header>
+
+      <div class="timeline" id="timeline">
+        <div class="timeline-track" aria-hidden="true"></div>
+        <div class="timeline-fill" id="timeline-fill" aria-hidden="true"></div>
+      </div>
+
+      <div class="duet-grid reveal">
+        <article class="duet-cell">
+          <h4>O que admiro</h4>
+          <p>“Procurei algo em você que eu não admirasse e não achei. Seu sorriso, sua boca, seu jeito, tudo.”</p>
+        </article>
+        <article class="duet-cell">
+          <h4>Minha conquista</h4>
+          <p>“Aos 22, você conquistou duas coisas: meu coração inteiro e o título de mãe da menina mais linda.”</p>
+        </article>
+      </div>
+
+      <article class="story-letter reveal" id="carta-historia">
+        <header class="story-letter-header">
+          <span class="kicker">Epílogo do Fio Vermelho</span>
+          <h3>De todas as vidas, eu escolheria a <em>nossa</em></h3>
+        </header>
+
+        <div class="story-letter-body">
+          <p>Eu não sei se, quando começamos a nos envolver, imaginávamos tudo o que viveríamos juntos. Se sabíamos que, em tão pouco tempo, dividiríamos uma casa, uma rotina, responsabilidades, preocupações, sonhos e, principalmente, a experiência de trazer uma nova vida ao mundo.</p>
+          <p>Mas, de alguma maneira, chegamos até aqui.</p>
+          <p>Nós dois temos 22 anos, e talvez, para muitas pessoas, ainda sejamos jovens demais para entender a vida. Mas existem coisas que só quem vive sabe. Existem responsabilidades que não esperam a idade certa, decisões que precisam ser tomadas mesmo quando estamos inseguros e dias em que tudo o que queremos é que alguém permaneça ao nosso lado.</p>
+          <p class="letter-emphasis">E eu tive você.</p>
+          <p>Nem sempre foi fácil. Houve momentos em que eu precisei aprender a lidar com aquilo que acontecia dentro de mim, com o cansaço, com as preocupações, com o trabalho e com o medo de não conseguir ser tudo aquilo que eu gostaria de ser. E, em meio a tudo isso, também precisei aprender que amar alguém não é esperar que essa pessoa sinta e demonstre as coisas exatamente como eu.</p>
+          <p>Você tem o seu jeito de sentir, o seu jeito de demonstrar e o seu jeito de existir. E, com o tempo, fui entendendo que nem todo sentimento precisa ser dito em voz alta para ser verdadeiro.</p>
+          <p>Então veio uma das maiores mudanças das nossas vidas.</p>
+          <p class="letter-emphasis">A Amelie.</p>
+          <p>Eu vi você passar pela gravidez. Vi os meses avançando, a nossa filha crescendo e a realidade de que, em breve, deixaríamos de ser apenas nós dois. Entre preparativos, preocupações, consultas, planos e a ansiedade de conhecer o rostinho dela, fomos construindo, pouco a pouco, a vida que hoje podemos chamar de nossa.</p>
+          <p>Eu me lembro de você com sete meses de gravidez, depois chegando ao oitavo mês, de arrumarmos as coisas para a maternidade e de tentarmos imaginar como seria quando ela finalmente estivesse em nossos braços.</p>
+          <p>E então chegou aquele dia.</p>
+          <p>A dor nas costas, as cólicas, a ida ao Hospital Santa Helena, a notícia de que você já estava com três centímetros de dilatação. A espera, a ansiedade e a sensação de que nossas vidas estavam prestes a mudar para sempre.</p>
+          <p class="letter-emphasis">Às 14h30, a Amelie nasceu.</p>
+          <p>E, naquele momento, você deixou de ser somente a mulher com quem eu dividia a minha vida. Eu também passei a enxergar você como a mãe da nossa filha.</p>
+          <p>Ver a Amelie mamando, fazendo suas primeiras necessidades e descobrindo o mundo nos detalhes mais simples tornou tudo diferente. De repente, as preocupações passaram a ter outro significado. As noites, os horários, o cansaço, as consultas e os pequenos cuidados se tornaram parte de uma rotina completamente nova.</p>
+          <p>E, no meio dessa rotina, estávamos nós.</p>
+          <p>Dois jovens de 22 anos, aprendendo a ser pais. Aprendendo a cuidar de uma pessoa tão pequena, tão delicada e tão completamente dependente de nós. Aprendendo, muitas vezes sem saber exatamente o que fazer, mas tentando acertar porque a amamos.</p>
+          <p>Eu não sei se você tem dimensão do que significa, para mim, olhar para vocês duas.</p>
+          <p>Olhar para você e perceber que a nossa história agora também existe em outra pessoa. Que a Amelie carrega um pouco de nós, da nossa existência, das nossas escolhas e de tudo aquilo que ainda vamos viver.</p>
+          <p>E talvez seja isso que eu mais ame na nossa história.</p>
+          <p class="letter-emphasis">Não o fato de ela ter sido perfeita, mas o fato de ela ser nossa.</p>
+          <p>Porque nós não construímos apenas memórias bonitas. Construímos uma vida. Uma casa. Uma rotina. Uma família. Entre responsabilidades, dificuldades, incertezas e momentos felizes, fomos encontrando razões para continuar.</p>
+          <p>E hoje, no seu aniversário, eu quero que você saiba que, antes de ser a mãe da Amelie, você também é a Yasmim. A mulher com quem eu escolhi dividir a minha vida. A pessoa que conheceu partes de mim que nem todo mundo conhece. A pessoa com quem eu vivi transformações que jamais vou esquecer.</p>
+          <p>Eu espero que a vida ainda nos permita viver muitas versões de nós mesmos.</p>
+          <p>Quero conhecer você em outras fases. Quero ver a Amelie crescer, ouvir suas primeiras palavras, acompanhar seus primeiros passos e, daqui a muitos anos, olhar para trás e lembrar de quando éramos apenas dois jovens tentando descobrir como cuidar de uma recém-nascida.</p>
+          <p>Quero que a gente possa lembrar do começo da nossa família e sentir orgulho de tudo aquilo que conseguimos construir.</p>
+          <p>Eu não sei exatamente como será o nosso futuro. Não sei quais desafios ainda vamos enfrentar, quais lugares vamos conhecer ou quantas vezes ainda vamos precisar recomeçar.</p>
+          <p>Mas sei que a nossa história já me deu algo que ninguém poderá tirar de mim: a experiência de amar você e de construir uma família ao seu lado.</p>
+          <p class="letter-emphasis">Feliz aniversário, Yasmim.</p>
+          <p>Obrigado por tudo aquilo que já vivemos, por tudo aquilo que aprendemos e por ter trazido ao mundo uma das maiores razões para continuarmos tentando ser melhores.</p>
+          <p>Entre todas as histórias que eu poderia ter vivido, existe uma que sempre terá um significado especial para mim.</p>
+          <p>Aquela em que eu conheci você.<br />Aquela em que nos tornamos uma família.<br />Aquela em que nasceu a Amelie.</p>
+          <p class="letter-close">A nossa.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- =======================================================================
+         6. HOMENAGEM À MÃE
+         ======================================================================= -->
+    <section class="section section-narrow reveal" id="mae">
+      <div class="book-page">
+        <span class="kicker">Capítulo IV</span>
+        <span class="book-quote-mark" aria-hidden="true">&ldquo;</span>
+        <blockquote class="book-quote">
+          Eu já te amava. Aí te vi com a nossa filha nos braços e descobri que dava para amar mais.
+        </blockquote>
+        <p class="book-caption">Para a mãe da Amelie &mdash; 26.11.2026</p>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         9. ÁREA SECRETA: "SÓ A GENTE ENTENDE"
+         ======================================================================= -->
+    <section class="section section-narrow reveal" id="privado">
+      <header class="section-header">
+        <span class="kicker">Capítulo IX</span>
+        <h2 class="title-editorial">Só a gente <em>entende</em></h2>
+      </header>
+
+      <div class="private-card">
+        <span class="private-badge">Somente para Yasmim</span>
+        <div>
+          <button class="btn-editorial" id="open-private-btn">Abrir conversa privada</button>
+        </div>
+
+        <div class="private-chat" id="private-chat">
+          <div class="chat-meta">
+            <span>Registro interno</span>
+            <span id="chat-count">0 / 7</span>
+          </div>
+          <div class="chat-feed" id="chat-feed"></div>
+          <div class="chat-actions">
+            <button class="btn-editorial" id="next-chat-btn">Próxima mensagem</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         14. GRAND FINALE — CORAÇÃO COM 27 FOTOS
+         ======================================================================= -->
+    <section class="section reveal" id="finale">
+      <header class="section-header">
+        <span class="kicker">Grand Finale &mdash; 01 / 27</span>
+        <h2 class="title-editorial">Vinte e sete <em>memórias</em></h2>
+        <p class="lead">Toque em qualquer foto do coração para abrir a memória e ouvir a música dela.</p>
+      </header>
+
+      <div class="heart-grid" id="heart-grid" aria-label="Coração com 27 fotos"></div>
+
+      <div class="finale-proposal">
+        <h3 class="finale-question">
+          Feliz aniversário, meu amor.<br />
+          <em>Vamos finalmente casar?</em>
+        </h3>
+        <div class="finale-actions">
+          <button class="btn-editorial btn-primary" data-yes="true">Sim</button>
+          <button class="btn-editorial" data-yes="true">Com certeza</button>
+        </div>
+
+        <div class="finale-response" id="finale-response">
+          <h3>Então está combinado.</h3>
+          <p>
+            Eu te amo ontem, hoje e em todos os nossos próximos anos.
+            Feliz 23 anos, minha noiva e mãe da nossa Amelie.
+            <br /><br />
+            &mdash; Fhellype
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Yasmim &amp; Fhellype &mdash; 27.12.2026 &mdash; Todos os direitos do nosso amor
+  </footer>
+
+  <!-- Lightbox Editorial dos 27 Momentos -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox-panel">
+      <div class="lightbox-top">
+        <span id="lb-index">Momento 01 / 27</span>
+        <button class="lightbox-close" id="lb-close" aria-label="Fechar memória">&times;</button>
+      </div>
+
+      <div class="lightbox-media">
+        <img id="lb-img" src="" alt="" />
+        <div class="lightbox-media-fallback" id="lb-fallback" style="display:none;">
+          <strong id="lb-fallback-num">01</strong>
+          <span id="lb-fallback-path">fotos/1.jpeg</span>
+        </div>
+      </div>
+
+      <p class="lightbox-date" id="lb-date">Momento 01</p>
+      <h3 class="lightbox-title" id="lb-title">Título</h3>
+      <p class="lightbox-caption" id="lb-caption">Legenda</p>
+
+      <div class="mini-player">
+        <div class="mini-player-meta">
+          <small id="lb-audio-status">Faixa do momento</small>
+          <span id="lb-track-name">Faixa 01</span>
+        </div>
+        <button class="mini-player-btn" id="lb-play-btn">Pausar</button>
+      </div>
+
+      <div class="lightbox-nav">
+        <button id="lb-prev-btn">&larr; Anterior</button>
+        <button id="lb-next-btn">Próxima &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Elementos de áudio -->
+  <audio id="main-audio" loop preload="none"></audio>
+  <audio id="moment-audio" loop preload="none"></audio>
+
+  <script>
+    // =========================================================================
+    // GERADOR DE ARTES EDITORIAIS EM SVG DATA URL (27 MOMENTOS)
+    // Garante prévia imediata sem telas quebradas, mantendo fallback compatível
+    // =========================================================================
+    function createMomentArtDataUrl(id) {
+      const pad = String(id).padStart(2, "0");
+      const palettes = [
+        ["#1a1418", "#8a2436", "#c59b5f"],
+        ["#16151a", "#c59b5f", "#8a2436"],
+        ["#181315", "#6e1a28", "#e2d9cb"],
+        ["#141718", "#c59b5f", "#6e4e34"]
+      ];
+      const [bg, accentA, accentB] = palettes[id % palettes.length];
+      const isFinale = id === 27;
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bg}"/>
+              <stop offset="55%" stop-color="#141417"/>
+              <stop offset="100%" stop-color="${accentA}" stop-opacity="0.45"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#g)"/>
+          <rect x="20" y="20" width="360" height="260" fill="none" stroke="${accentB}" stroke-opacity="0.32" stroke-width="1"/>
+          <circle cx="200" cy="138" r="${isFinale ? 58 : 48}" fill="none" stroke="${accentB}" stroke-opacity="0.55" stroke-width="1.2"/>
+          ${isFinale
+            ? `<path d="M200 170 C168 148 156 125 172 110 C183 100 195 107 200 117 C205 107 217 100 228 110 C244 125 232 148 200 170 Z" fill="${accentA}" stroke="${accentB}" stroke-width="1.4"/>`
+            : `<text x="200" y="151" text-anchor="middle" fill="#f2ede4" font-family="Georgia, serif" font-size="42" font-style="italic">${pad}</text>`
+          }
+          <text x="200" y="226" text-anchor="middle" fill="${accentB}" font-family="monospace" font-size="12" letter-spacing="4">${isFinale ? "Y & F • 27" : `MOMENTO ${pad}`}</text>
+        </svg>
+      `;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.trim());
+    }
+
+    // =========================================================================
+    // CONFIG — Edite datas, textos, músicas e legendas das 27 fotos aqui
+    // =========================================================================
+    const CONFIG = {
+      musicMain: "musica/scorpions.mp3",
+      musicMainCandidates: [
+        "musica/scorpions.mp3",
+        "musica/scorpions.mp3.mp3",
+        "musica/18.mp3"
+      ],
+      musicMainLabel: "Scorpions • Always Somewhere",
+      photoBasePath: "fotos/",
+      photoExt: ".jpeg",
+      dates: {
+        namoro: "2025-11-22T00:00:00-04:00",
+        noivado: "2026-05-09T00:00:00-04:00",
+        amelie: "2026-11-26T00:00:00-04:00"
+      },
+      timeline: [
+        {
+          index: "01",
+          date: "O início",
+          title: "O começo (Tinder)",
+          text: "Quem diria que o amor da minha vida estaria no Tinder? Eu reclamo, mas foi o melhor match que o mundo já deu."
+        },
+        {
+          index: "02",
+          date: "Primeiro date",
+          title: "O cinema",
+          text: "Era para eu prestar atenção no filme. Mas você riu, depois sorriu, e foi ali que eu me apaixonei. Não lembro de cena melhor do que você."
+        },
+        {
+          index: "03",
+          date: "1 semana depois",
+          title: "A madrugada (UPA)",
+          text: "Fazia só uma semana que eu te conhecia quando você adoeceu. Fui com você à UPA de madrugada sem pensar duas vezes. Meu coração já sabia que cuidar de você era o meu lugar."
+        },
+        {
+          index: "04",
+          date: "22.11.2025",
+          title: "O namoro",
+          text: "Início oficial da nossa história."
+        },
+        {
+          index: "05",
+          date: "09.05.2026",
+          title: "O noivado",
+          text: "Quando te pedi em noivado, não pedi só a sua mão. Pedi todos os seus amanhãs."
+        },
+        {
+          index: "06",
+          date: "A grande virada",
+          title: "A notícia",
+          text: "Quando você me contou que estava grávida, o mundo parou. Ali eu soube que o nosso amor tinha ganhado um coração próprio."
+        },
+        {
+          index: "07",
+          date: "26.11.2026",
+          title: "Amelie",
+          text: "Em 26 de novembro nasceu a Amelie, o fruto do nosso amor. Você me deu o maior presente da vida."
+        }
+      ],
+      secretChat: [
+        { kind: "note", text: "Cena 01" },
+        { kind: "in", text: "caralho" },
+        { kind: "out", text: "é vc vai ver o caralho mais tarde, so no cuzinho" },
+        { kind: "in", text: "ah é delicia" },
+        { kind: "note", text: "Deitados, um vira de costas" },
+        { kind: "in", text: "mo virou puque" },
+        { kind: "out", text: "do nas costas" }
+      ],
+      heartMoments: Array.from({ length: 27 }, (_, i) => {
+        const id = i + 1;
+        const pad = String(id).padStart(2, "0");
+        return {
+          id,
+          photo: createMomentArtDataUrl(id),
+          fallbackPath: `fotos/${id}.jpeg`,
+          music: `musica/${id}.mp3`,
+          date: `Momento ${pad}`,
+          title: id === 27 ? "Feliz 23 anos, Yasmim" : `Memória ${pad}`,
+          caption: id === 27
+            ? "O fechamento do nosso coração e o início de mais um ano inteiro ao seu lado."
+            : "Um pedaço da nossa história que eu guardo com todo carinho.",
+          trackName: `Faixa ${pad}`
+        };
+      })
+    };
+
+    // =========================================================================
+    // SISTEMA DE ÁUDIO (PRINCIPAL + FALLBACK EXTENSÃO/18 + WEB AUDIO + 27 FAIXAS)
+    // =========================================================================
+    const mainAudio = document.getElementById("main-audio");
+    const momentAudio = document.getElementById("moment-audio");
+    const audioBar = document.getElementById("audio-bar");
+    const audioTrackName = document.getElementById("audio-track-name");
+    const audioToggleLabel = document.getElementById("audio-toggle-label");
+
+    let audioStarted = false;
+    let mainIsPlaying = false;
+    let momentIsPlaying = false;
+    let resumeMainOnClose = false;
+    let activeMainSrc = CONFIG.musicMain;
+
+    // Fallback Web Audio suave caso nenhum MP3 principal esteja acessível na prévia
+    let audioCtx = null;
+    let synthTimer = null;
+    let usingSynth = false;
+
+    function buildPhotoFallbackSvg(num, label, chapter) {
+      // Gera uma arte editorial SVG em data URL para manter a grade e o lightbox bonitos na prévia
+      const safeLabel = String(label || "").replace(/[<>&"]/g, "");
+      const safeChapter = String(chapter || "").replace(/[<>&"]/g, "");
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#17171c"/>
+              <stop offset="55%" stop-color="#121216"/>
+              <stop offset="100%" stop-color="#241117"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#bg)"/>
+          <rect x="28" y="28" width="744" height="544" fill="none" stroke="#c59b5f" stroke-opacity="0.28" stroke-width="2"/>
+          <line x1="28" y1="90" x2="772" y2="90" stroke="#f2ede4" stroke-opacity="0.09" stroke-width="1"/>
+          <text x="64" y="70" fill="#c59b5f" font-family="monospace" font-size="20" letter-spacing="6">${safeChapter.toUpperCase()}</text>
+          <text x="400" y="315" text-anchor="middle" fill="#f2ede4" font-family="Georgia, serif" font-size="132" font-style="italic" opacity="0.92">${num}</text>
+          <text x="400" y="425" text-anchor="middle" fill="#9b958b" font-family="monospace" font-size="22" letter-spacing="4">${safeLabel}</text>
+        </svg>
+      `.trim();
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function startSoftSynth() {
+      if (usingSynth) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        usingSynth = true;
+
+        const chords = [
+          [220.0, 261.63, 329.63],
+          [174.61, 220.0, 261.63],
+          [196.0, 246.94, 293.66],
+          [164.81, 196.0, 246.94]
+        ];
+        let step = 0;
+
+        const playPad = () => {
+          if (!usingSynth || !mainIsPlaying) return;
+          const now = audioCtx.currentTime;
+          chords[step % chords.length].forEach((freq) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.018, now + 0.9);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 3.7);
+          });
+          step++;
+        };
+
+        playPad();
+        synthTimer = setInterval(playPad, 3700);
+      } catch (_) {}
+    }
+
+    function stopSoftSynth() {
+      if (synthTimer) {
+        clearInterval(synthTimer);
+        synthTimer = null;
+      }
+      usingSynth = false;
+    }
+
+    function updateAudioBar(label, playing) {
+      audioTrackName.textContent = label;
+      audioBar.classList.toggle("playing", playing);
+      audioToggleLabel.textContent = playing ? "Pausar" : "Tocar";
+    }
+
+    function tryMainCandidates(candidates, index = 0) {
+      if (index >= candidates.length) {
+        startSoftSynth();
+        updateAudioBar(CONFIG.musicMainLabel, true);
+        return;
+      }
+
+      const candidate = candidates[index];
+      activeMainSrc = candidate;
+      mainAudio.src = candidate;
+      mainAudio.currentTime = 0;
+
+      mainAudio.play()
+        .then(() => {
+          stopSoftSynth();
+          updateAudioBar(CONFIG.musicMainLabel, true);
+        })
+        .catch(() => {
+          tryMainCandidates(candidates, index + 1);
+        });
+    }
+
+    function startMainMusic() {
+      audioStarted = true;
+      mainIsPlaying = true;
+      const candidates = Array.isArray(CONFIG.musicMainCandidates) && CONFIG.musicMainCandidates.length
+        ? CONFIG.musicMainCandidates
+        : [CONFIG.musicMain];
+      tryMainCandidates(candidates, 0);
+      updateAudioBar(CONFIG.musicMainLabel, true);
+    }
+
+    audioBar.addEventListener("click", () => {
+      if (!audioStarted) {
+        startMainMusic();
+        return;
+      }
+      // Se o lightbox estiver aberto, o botão controla a faixa do momento
+      if (lightbox.classList.contains("open")) {
+        toggleMomentAudio();
+        return;
+      }
+      mainIsPlaying = !mainIsPlaying;
+      if (mainIsPlaying) {
+        if (!mainAudio.src) {
+          startMainMusic();
+        } else {
+          mainAudio.play().catch(() => startSoftSynth());
+        }
+      } else {
+        mainAudio.pause();
+        stopSoftSynth();
+      }
+      updateAudioBar(CONFIG.musicMainLabel, mainIsPlaying);
+    });
+
+    // =========================================================================
+    // 1. ENVELOPE EDITORIAL
+    // =========================================================================
+    const envelope = document.getElementById("envelope");
+    const envelopeScreen = document.getElementById("envelope-screen");
+    let envelopeOpened = false;
+
+    function openEnvelope() {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+      envelope.classList.add("open");
+      startMainMusic();
+
+      setTimeout(() => {
+        envelopeScreen.classList.add("hidden");
+        document.body.classList.remove("locked");
+        audioBar.classList.add("visible");
+      }, 1250);
+    }
+
+    envelope.addEventListener("click", openEnvelope);
+    envelope.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    // =========================================================================
+    // BARRA DE PROGRESSO DE SCROLL
+    // =========================================================================
+    const scrollProgress = document.getElementById("scroll-progress");
+    function updateScrollProgress() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+      scrollProgress.style.width = `${pct}%`;
+    }
+    window.addEventListener("scroll", updateScrollProgress, { passive: true });
+
+    // =========================================================================
+    // 3. BOLO INTERATIVO (23 VELAS)
+    // =========================================================================
+    const candlesRow = document.getElementById("candles-row");
+    const cakeStatus = document.getElementById("cake-status");
+    const blowAllBtn = document.getElementById("blow-all-btn");
+    const wishResult = document.getElementById("wish-result");
+    const totalCandles = 23;
+    let litCandles = totalCandles;
+
+    function extinguishCandle(candle) {
+      if (candle.classList.contains("out")) return;
+      candle.classList.add("out");
+      litCandles = Math.max(0, litCandles - 1);
+      cakeStatus.textContent = `${litCandles} / ${totalCandles} velas acesas`;
+      if (litCandles === 0) {
+        wishResult.classList.add("show");
+        blowAllBtn.textContent = "Acender novamente";
+        launchCelebration(70);
+      }
+    }
+
+    function buildCandles() {
+      candlesRow.innerHTML = "";
+      litCandles = totalCandles;
+      cakeStatus.textContent = `${litCandles} / ${totalCandles} velas acesas`;
+      wishResult.classList.remove("show");
+      blowAllBtn.textContent = "Apagar todas as velas";
+
+      for (let i = 0; i < totalCandles; i++) {
+        const c = document.createElement("div");
+        c.className = "candle";
+        c.setAttribute("role", "button");
+        c.setAttribute("aria-label", `Vela ${i + 1}`);
+        c.innerHTML = `<span class="flame"></span>`;
+        c.addEventListener("click", () => extinguishCandle(c));
+        candlesRow.appendChild(c);
+      }
+    }
+
+    candlesRow.addEventListener("touchmove", (e) => {
+      const touch = e.touches[0];
+      if (!touch) return;
+      const target = document.elementFromPoint(touch.clientX, touch.clientY);
+      if (target) {
+        const candle = target.closest(".candle");
+        if (candle) extinguishCandle(candle);
+      }
+    }, { passive: true });
+
+    blowAllBtn.addEventListener("click", () => {
+      if (litCandles === 0) {
+        buildCandles();
+        return;
+      }
+      const list = Array.from(candlesRow.querySelectorAll(".candle"));
+      list.forEach((c, idx) => {
+        setTimeout(() => extinguishCandle(c), idx * 40);
+      });
+    });
+
+    buildCandles();
+
+    // =========================================================================
+    // 4. CONTADORES AO VIVO
+    // =========================================================================
+    const countersMeta = [
+      { id: "cnt-namoro", title: "Namoro", origin: "Desde 22.11.2025", start: CONFIG.dates.namoro },
+      { id: "cnt-noivado", title: "Noivado", origin: "Desde 09.05.2026", start: CONFIG.dates.noivado },
+      { id: "cnt-amelie", title: "Idade da Amelie", origin: "Desde 26.11.2026", start: CONFIG.dates.amelie }
+    ];
+
+    const countersPanel = document.getElementById("counters-panel");
+    countersMeta.forEach((item) => {
+      const block = document.createElement("div");
+      block.className = "counter-block";
+      block.innerHTML = `
+        <h3 class="counter-title">${item.title}</h3>
+        <span class="counter-origin">${item.origin}</span>
+        <div class="counter-grid" id="${item.id}">
+          <div class="counter-cell"><strong>0</strong><span>dias</span></div>
+          <div class="counter-cell"><strong>00</strong><span>hrs</span></div>
+          <div class="counter-cell"><strong>00</strong><span>min</span></div>
+          <div class="counter-cell"><strong>00</strong><span>seg</span></div>
+        </div>
+      `;
+      countersPanel.appendChild(block);
+    });
+
+    function tickCounters() {
+      const now = Date.now();
+      countersMeta.forEach((item) => {
+        const diffSec = Math.max(0, Math.floor((now - new Date(item.start).getTime()) / 1000));
+        const d = Math.floor(diffSec / 86400);
+        const h = Math.floor((diffSec % 86400) / 3600);
+        const m = Math.floor((diffSec % 3600) / 60);
+        const s = diffSec % 60;
+        const el = document.getElementById(item.id);
+        if (!el) return;
+        const vals = el.querySelectorAll("strong");
+        vals[0].textContent = d;
+        vals[1].textContent = String(h).padStart(2, "0");
+        vals[2].textContent = String(m).padStart(2, "0");
+        vals[3].textContent = String(s).padStart(2, "0");
+      });
+    }
+    tickCounters();
+    setInterval(tickCounters, 1000);
+
+    // =========================================================================
+    // 5. LINHA DO TEMPO COM FIO VERMELHO
+    // =========================================================================
+    const timelineEl = document.getElementById("timeline");
+    const timelineFill = document.getElementById("timeline-fill");
+
+    CONFIG.timeline.forEach((entry) => {
+      const item = document.createElement("article");
+      item.className = "tl-item reveal";
+      item.innerHTML = `
+        <span class="tl-dot" aria-hidden="true"></span>
+        <div class="tl-card">
+          <div class="tl-meta">
+            <span>${entry.index} / 07</span>
+            <span class="tl-date">${entry.date}</span>
+          </div>
+          <h3>${entry.title}</h3>
+          <p>${entry.text}</p>
+        </div>
+      `;
+      timelineEl.appendChild(item);
+    });
+
+    function updateTimelineFill() {
+      const rect = timelineEl.getBoundingClientRect();
+      const trigger = window.innerHeight * 0.72;
+      const pct = Math.min(1, Math.max(0, (trigger - rect.top) / rect.height));
+      timelineFill.style.height = `${pct * 100}%`;
+    }
+    window.addEventListener("scroll", updateTimelineFill, { passive: true });
+    updateTimelineFill();
+
+    // =========================================================================
+    // 9. ÁREA SECRETA: "SÓ A GENTE ENTENDE"
+    // =========================================================================
+    const openPrivateBtn = document.getElementById("open-private-btn");
+    const privateChat = document.getElementById("private-chat");
+    const chatFeed = document.getElementById("chat-feed");
+    const chatCount = document.getElementById("chat-count");
+    const nextChatBtn = document.getElementById("next-chat-btn");
+    let chatCursor = 0;
+
+    function pushNextMessage() {
+      if (chatCursor >= CONFIG.secretChat.length) return;
+      const item = CONFIG.secretChat[chatCursor];
+      const div = document.createElement("div");
+      if (item.kind === "note") {
+        div.className = "chat-stage-note";
+      } else {
+        div.className = `msg ${item.kind}`;
+      }
+      div.textContent = item.text;
+      chatFeed.appendChild(div);
+      chatCursor++;
+      chatCount.textContent = `${chatCursor} / ${CONFIG.secretChat.length}`;
+      if (chatCursor >= CONFIG.secretChat.length) {
+        nextChatBtn.textContent = "Recomeçar conversa";
+      }
+    }
+
+    openPrivateBtn.addEventListener("click", () => {
+      privateChat.classList.add("open");
+      openPrivateBtn.style.display = "none";
+      if (chatCursor === 0) pushNextMessage();
+    });
+
+    nextChatBtn.addEventListener("click", () => {
+      if (chatCursor >= CONFIG.secretChat.length) {
+        chatFeed.innerHTML = "";
+        chatCursor = 0;
+        nextChatBtn.textContent = "Próxima mensagem";
+      }
+      pushNextMessage();
+    });
+
+    // =========================================================================
+    // 14. GRAND FINALE — CORAÇÃO COM 27 FOTOS + LIGHTBOX COM MÚSICA
+    // Formato exato: 2-2 top, 7, 7, 5, 3, 1 = 27 células
+    // =========================================================================
+    const heartMask = [
+      0,1,1,0,1,1,0,
+      1,1,1,1,1,1,1,
+      1,1,1,1,1,1,1,
+      0,1,1,1,1,1,0,
+      0,0,1,1,1,0,0,
+      0,0,0,1,0,0,0
+    ];
+
+    const heartGrid = document.getElementById("heart-grid");
+    const lightbox = document.getElementById("lightbox");
+    const lbIndex = document.getElementById("lb-index");
+    const lbClose = document.getElementById("lb-close");
+    const lbImg = document.getElementById("lb-img");
+    const lbFallback = document.getElementById("lb-fallback");
+    const lbFallbackNum = document.getElementById("lb-fallback-num");
+    const lbFallbackPath = document.getElementById("lb-fallback-path");
+    const lbDate = document.getElementById("lb-date");
+    const lbTitle = document.getElementById("lb-title");
+    const lbCaption = document.getElementById("lb-caption");
+    const lbAudioStatus = document.getElementById("lb-audio-status");
+    const lbTrackName = document.getElementById("lb-track-name");
+    const lbPlayBtn = document.getElementById("lb-play-btn");
+    const lbPrevBtn = document.getElementById("lb-prev-btn");
+    const lbNextBtn = document.getElementById("lb-next-btn");
+
+    let activeIdx = 0;
+    let momentCursor = 0;
+
+    heartMask.forEach((isPhoto) => {
+      const tile = document.createElement("div");
+      if (!isPhoto) {
+        tile.className = "heart-tile empty";
+      } else {
+        const idx = momentCursor++;
+        const m = CONFIG.heartMoments[idx];
+        const num = String(m.id).padStart(2, "0");
+        const fallbackSvg = buildPhotoFallbackSvg(num, m.trackName, m.date);
+        tile.className = "heart-tile";
+        tile.setAttribute("role", "button");
+        tile.setAttribute("tabindex", "0");
+        tile.setAttribute("aria-label", `Abrir momento ${num}`);
+        tile.innerHTML = `
+          <img src="${m.photo}" alt="${m.title}" loading="lazy"
+               onerror="this.onerror=null; this.src='${fallbackSvg}';" />
+        `;
+        tile.addEventListener("click", () => openLightbox(idx));
+        tile.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openLightbox(idx);
+          }
+        });
+      }
+      heartGrid.appendChild(tile);
+    });
+
+    function playMomentAudio(m) {
+      momentAudio.pause();
+      momentAudio.src = m.music;
+      momentAudio.currentTime = 0;
+      lbTrackName.textContent = m.trackName;
+
+      momentAudio.play()
+        .then(() => {
+          momentIsPlaying = true;
+          lbAudioStatus.textContent = "Tocando agora";
+          lbPlayBtn.textContent = "Pausar";
+          updateAudioBar(m.trackName, true);
+        })
+        .catch(() => {
+          momentIsPlaying = false;
+          lbAudioStatus.textContent = `Faixa local (${m.music})`;
+          lbPlayBtn.textContent = "Tocar";
+          updateAudioBar(m.trackName, false);
+        });
+    }
+
+    function toggleMomentAudio() {
+      const m = CONFIG.heartMoments[activeIdx];
+      if (momentIsPlaying) {
+        momentAudio.pause();
+        momentIsPlaying = false;
+        lbAudioStatus.textContent = "Pausada";
+        lbPlayBtn.textContent = "Tocar";
+        updateAudioBar(m.trackName, false);
+      } else {
+        momentAudio.play()
+          .then(() => {
+            momentIsPlaying = true;
+            lbAudioStatus.textContent = "Tocando agora";
+            lbPlayBtn.textContent = "Pausar";
+            updateAudioBar(m.trackName, true);
+          })
+          .catch(() => {
+            lbAudioStatus.textContent = `Faixa local (${m.music})`;
+          });
+      }
+    }
+
+    function renderMoment(idx) {
+      activeIdx = (idx + CONFIG.heartMoments.length) % CONFIG.heartMoments.length;
+      const m = CONFIG.heartMoments[activeIdx];
+      const num = String(m.id).padStart(2, "0");
+
+      lbIndex.textContent = `Momento ${num} / 27`;
+      lbDate.textContent = m.date;
+      lbTitle.textContent = m.title;
+      lbCaption.textContent = m.caption;
+
+      lbImg.style.display = "block";
+      lbFallback.style.display = "none";
+      lbFallbackNum.textContent = num;
+      lbFallbackPath.textContent = m.photo;
+      const fallbackSvg = buildPhotoFallbackSvg(num, m.trackName, m.date);
+      lbImg.onerror = () => {
+        lbImg.onerror = null;
+        lbImg.src = fallbackSvg;
+      };
+      lbImg.src = m.photo;
+      lbImg.alt = m.title;
+
+      playMomentAudio(m);
+    }
+
+    function openLightbox(idx) {
+      if (!lightbox.classList.contains("open")) {
+        resumeMainOnClose = mainIsPlaying;
+        mainAudio.pause();
+        stopSoftSynth();
+      }
+      lightbox.classList.add("open");
+      renderMoment(idx);
+    }
+
+    function closeLightbox() {
+      momentAudio.pause();
+      momentAudio.currentTime = 0;
+      momentIsPlaying = false;
+      lightbox.classList.remove("open");
+
+      if (resumeMainOnClose) {
+        mainIsPlaying = true;
+        mainAudio.play().catch(() => startSoftSynth());
+        updateAudioBar(CONFIG.musicMainLabel, true);
+      } else {
+        updateAudioBar(CONFIG.musicMainLabel, false);
+      }
+      resumeMainOnClose = false;
+    }
+
+    lbClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    lbPlayBtn.addEventListener("click", toggleMomentAudio);
+    lbPrevBtn.addEventListener("click", () => renderMoment(activeIdx - 1));
+    lbNextBtn.addEventListener("click", () => renderMoment(activeIdx + 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") renderMoment(activeIdx - 1);
+      if (e.key === "ArrowRight") renderMoment(activeIdx + 1);
+    });
+
+    // Botões finais "Sim" e "Com certeza"
+    const finaleResponse = document.getElementById("finale-response");
+    document.querySelectorAll("[data-yes]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        finaleResponse.classList.add("show");
+        launchCelebration(120);
+        finaleResponse.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+
+    // =========================================================================
+    // INTERSECTION OBSERVER (REVELAÇÃO DISCRETA)
+    // =========================================================================
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("in-view");
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // =========================================================================
+    // PÉTALAS DISCRETAS & CELEBRAÇÃO (OFF-WHITE, ÂMBAR E VINHO)
+    // =========================================================================
+    const pCanvas = document.getElementById("petals-canvas");
+    const pCtx = pCanvas.getContext("2d");
+    const cCanvas = document.getElementById("celebration-canvas");
+    const cCtx = cCanvas.getContext("2d");
+
+    let petals = [];
+    let confetti = [];
+    let celebrating = false;
+
+    function resizeAll() {
+      pCanvas.width = window.innerWidth;
+      pCanvas.height = window.innerHeight;
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+    }
+
+    function initPetals() {
+      resizeAll();
+      petals = Array.from({ length: 16 }, () => ({
+        x: Math.random() * pCanvas.width,
+        y: Math.random() * pCanvas.height,
+        w: Math.random() * 5 + 3,
+        h: Math.random() * 2.5 + 1.5,
+        vy: Math.random() * 0.45 + 0.22,
+        vx: Math.random() * 0.35 - 0.17,
+        rot: Math.random() * Math.PI * 2,
+        vr: Math.random() * 0.015 - 0.0075,
+        color: Math.random() > 0.45 ? "rgba(138, 36, 54, 0.34)" : "rgba(197, 155, 95, 0.22)"
+      }));
+    }
+
+    function drawPetals() {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      petals.forEach((p) => {
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(p.y * 0.008) * 0.2;
+        p.rot += p.vr;
+        if (p.y > pCanvas.height + 16) {
+          p.y = -16;
+          p.x = Math.random() * pCanvas.width;
+        }
+        pCtx.save();
+        pCtx.translate(p.x, p.y);
+        pCtx.rotate(p.rot);
+        pCtx.fillStyle = p.color;
+        pCtx.beginPath();
+        pCtx.ellipse(0, 0, p.w, p.h, 0, 0, Math.PI * 2);
+        pCtx.fill();
+        pCtx.restore();
+      });
+      requestAnimationFrame(drawPetals);
+    }
+
+    function launchCelebration(count) {
+      const palette = ["#f2ede4", "#c59b5f", "#8a2436", "#d8d1c5"];
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: Math.random() * cCanvas.width,
+          y: -12 - Math.random() * 140,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: Math.random() * 2.8 + 1.8,
+          w: Math.random() * 7 + 3,
+          h: Math.random() * 3.5 + 2,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.08,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          alpha: 1
+        });
+      }
+      if (!celebrating) {
+        celebrating = true;
+        drawCelebration();
+      }
+    }
+
+    function drawCelebration() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      confetti = confetti.filter((p) => p.y < cCanvas.height + 24 && p.alpha > 0.03);
+      confetti.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.alpha -= 0.0038;
+        cCtx.save();
+        cCtx.globalAlpha = p.alpha;
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      });
+      if (confetti.length > 0) {
+        requestAnimationFrame(drawCelebration);
+      } else {
+        celebrating = false;
+      }
+    }
+
+    window.addEventListener("resize", resizeAll);
+    initPetals();
+    drawPetals();
+  </script>
+</body>
+</html>
